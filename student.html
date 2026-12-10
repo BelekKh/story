@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Кабинет ученика — История</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --burgundy:#6b1f2a;--burgundy-dark:#4a1420;--burgundy-light:#8b2a38;
+      --beige:#f5efe6;--beige-dark:#e8ddd0;--beige-light:#faf7f2;
+      --text-dark:#2a1f1a;--text-muted:#7a6b5e;--white:#fff;
+      --radius-sm:16px;--radius-md:24px;--radius-lg:32px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{font-size:17px;scroll-behavior:smooth}
+    body{font-family:'Manrope',system-ui,sans-serif;font-weight:500;line-height:1.5;color:var(--text-dark);background:var(--beige-light);overflow-x:hidden}
+    h1,h2,h3{font-family:'Unbounded','Manrope',sans-serif;font-weight:800;line-height:1.1}
+    a{color:var(--burgundy);text-decoration:none}
+    header{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;background:rgba(245,239,230,.95);backdrop-filter:blur(12px)}
+    .logo{font-family:'Unbounded',sans-serif;font-weight:900;font-size:1.6rem;letter-spacing:.05em;color:var(--burgundy);text-transform:uppercase}
+    .nav-links{display:flex;gap:1.2rem;align-items:center}
+    .nav-links a{font-weight:700;font-size:.9rem;color:var(--text-muted)}
+    .nav-links a:hover{color:var(--burgundy)}
+    .nav-border{position:fixed;top:80px;left:0;right:0;height:2px;background:rgba(107,31,42,.15);z-index:999}
+    main{max-width:1100px;margin:0 auto;padding:8rem 2rem 4rem}
+    .card{background:var(--white);border:2px solid var(--beige-dark);border-radius:var(--radius-lg);padding:2rem;margin-bottom:1.5rem}
+    .profile{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
+    .profile h1{font-size:1.6rem;margin-bottom:.3rem}
+    .profile p{color:var(--text-muted);font-size:.95rem}
+    .badge{display:inline-block;padding:.4rem 1rem;border-radius:999px;background:var(--burgundy);color:var(--beige);font-family:'Unbounded',sans-serif;font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.5rem}
+    .stat{background:var(--beige-light);border-radius:var(--radius-md);padding:1.2rem;text-align:center}
+    .stat .val{font-family:'Unbounded',sans-serif;font-weight:900;font-size:1.8rem;color:var(--burgundy)}
+    .stat .lbl{font-size:.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em}
+    canvas{width:100%;height:320px;display:block}
+    .chart-head{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:center;margin-bottom:1rem}
+    .chart-head h2{font-size:1.3rem}
+    .trend{font-weight:800;padding:.4rem 1rem;border-radius:999px;font-size:.85rem}
+    .trend.up{background:#e6f4ea;color:#1e6b3a}
+    .trend.down{background:#fde8e8;color:#8b1f1f}
+    .trend.flat{background:var(--beige-dark);color:var(--text-muted)}
+    table{width:100%;border-collapse:collapse;font-size:.9rem}
+    th,td{padding:.7rem .8rem;text-align:left;border-bottom:1px solid var(--beige-dark)}
+    th{font-family:'Unbounded',sans-serif;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted)}
+    .empty{color:var(--text-muted);text-align:center;padding:2rem 1rem}
+    .btn{padding:.8rem 1.6rem;border-radius:999px;background:var(--burgundy);color:var(--beige);font-family:'Unbounded',sans-serif;font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;border:none;cursor:pointer;transition:all .3s}
+    .btn:hover{background:var(--burgundy-dark);transform:translateY(-2px)}
+    .btn.ghost{background:transparent;color:var(--burgundy);border:2px solid var(--burgundy)}
+    .btn.ghost:hover{background:var(--burgundy);color:var(--beige)}
+    @media(max-width:800px){.stats{grid-template-columns:1fr}main{padding-top:7rem}}
+  </style>
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">История</a>
+  <nav class="nav-links">
+    <a href="index.html">Главная</a>
+    <a href="testing.html">Тестирование</a>
+    <a href="#" id="logout">Выйти</a>
+  </nav>
+</header>
+<div class="nav-border"></div>
+
+<main>
+  <div class="card profile">
+    <div>
+      <h1 id="studentName">Ученик</h1>
+      <p id="studentInfo">Школа, класс</p>
+    </div>
+    <span class="badge">Ученик</span>
+  </div>
+
+  <div class="card">
+    <div class="stats">
+      <div class="stat"><div class="val" id="statCount">0</div><div class="lbl">Тестов пройдено</div></div>
+      <div class="stat"><div class="val" id="statLast">—</div><div class="lbl">Последний результат</div></div>
+      <div class="stat"><div class="val" id="statAvg">—</div><div class="lbl">Средний балл</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="chart-head">
+      <h2>Динамика результатов</h2>
+      <span class="trend flat" id="trendBadge">нет данных</span>
+    </div>
+    <canvas id="chart"></canvas>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.2rem;margin-bottom:1rem">История тестов</h2>
+    <div id="history"></div>
+  </div>
+
+  <div class="card" style="display:flex;gap:1rem;flex-wrap:wrap">
+    <a class="btn" href="testing.html">Пройти тест</a>
+    <button class="btn ghost" id="clearResults">Очистить историю</button>
+  </div>
+</main>
+
+<script>
+  function getCurrent(){ try{return JSON.parse(localStorage.getItem('history_current_user'))}catch(e){return null} }
+  function getUsers(){ try{return JSON.parse(localStorage.getItem('history_users'))||[]}catch(e){return []} }
+
+  let user = getCurrent();
+  if(!user){ window.location.href = 'auth.html'; }
+  else if(user.role !== 'student'){ window.location.href = 'testing.html'; }
+
+  // Заполняем профиль
+  document.getElementById('studentName').textContent = user.name;
+  const info = [user.school, user.classLabel ? user.classLabel + ' класс' : ''].filter(Boolean).join(' • ');
+  document.getElementById('studentInfo').textContent = info || 'Данные не заполнены';
+
+  function refreshUser(){
+    const users = getUsers();
+    const fresh = users.find(u=>u.id===user.id);
+    if(fresh){ user = fresh; localStorage.setItem('history_current_user', JSON.stringify(fresh)); }
+  }
+  refreshUser();
+
+  const results = (user.results||[]).slice().sort((a,b)=>new Date(a.date)-new Date(b.date));
+
+  // Статистика
+  document.getElementById('statCount').textContent = results.length;
+  if(results.length){
+    const last = results[results.length-1];
+    document.getElementById('statLast').textContent = last.percent + '%';
+    const avg = Math.round(results.reduce((s,r)=>s+r.percent,0)/results.length);
+    document.getElementById('statAvg').textContent = avg + '%';
+  }
+
+  // Тренд
+  const badge = document.getElementById('trendBadge');
+  if(results.length >= 2){
+    const a = results[results.length-2].percent;
+    const b = results[results.length-1].percent;
+    const diff = b - a;
+    if(diff > 0){ badge.className='trend up'; badge.textContent = 'Улучшение +' + diff + '%'; }
+    else if(diff < 0){ badge.className='trend down'; badge.textContent = 'Ухудшение ' + diff + '%'; }
+    else { badge.className='trend flat'; badge.textContent = 'Без изменений'; }
+  } else if(results.length === 1){
+    badge.className='trend flat'; badge.textContent = 'нужен ещё один тест';
+  }
+
+  // История таблицей
+  const hist = document.getElementById('history');
+  if(!results.length){
+    hist.innerHTML = '<div class="empty">Вы ещё не проходили тесты. <a href="testing.html">Начать тестирование</a></div>';
+  } else {
+    const rows = results.slice().reverse().map((r,i)=>{
+      const d = new Date(r.date);
+      const dateStr = d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'}) + ' ' + d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+      return `<tr><td>${dateStr}</td><td>${r.correct} / ${r.total}</td><td><b>${r.percent}%</b></td></tr>`;
+    }).join('');
+    hist.innerHTML = `<table><thead><tr><th>Дата</th><th>Верно / всего</th><th>Результат</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  // Очистить историю
+  document.getElementById('clearResults').addEventListener('click', ()=>{
+    if(!confirm('Очистить историю результатов? Это действие нельзя отменить.')) return;
+    const users = getUsers();
+    const idx = users.findIndex(u=>u.id===user.id);
+    if(idx>=0){
+      users[idx].results = [];
+      localStorage.setItem('history_users', JSON.stringify(users));
+      localStorage.setItem('history_current_user', JSON.stringify(users[idx]));
+    }
+    location.reload();
+  });
+
+  // Выход
+  document.getElementById('logout').addEventListener('click', e=>{
+    e.preventDefault();
+    localStorage.removeItem('history_current_user');
+    window.location.href = 'auth.html';
+  });
+
+  // ================= ГРАФИК =================
+  const canvas = document.getElementById('chart');
+  const ctx = canvas.getContext('2d');
+
+  function drawChart(){
+    const dpr = window.devicePixelRatio || 1;
+    const cssW = canvas.clientWidth || 800;
+    const cssH = 320;
+    canvas.width = cssW * dpr;
+    canvas.height = cssH * dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const W = cssW, H = cssH;
+    const padL = 48, padR = 24, padT = 20, padB = 40;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    ctx.clearRect(0,0,W,H);
+
+    // Фон
+    ctx.fillStyle = '#faf7f2';
+    ctx.fillRect(padL,padT,plotW,plotH);
+
+    // Горизонтальная сетка 0..100
+    ctx.strokeStyle = '#e8ddd0';
+    ctx.lineWidth = 1;
+    ctx.fillStyle = '#7a6b5e';
+    ctx.font = '12px Manrope, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for(let v=0; v<=100; v+=20){
+      const y = padT + plotH - (v/100)*plotH;
+      ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(padL+plotW,y); ctx.stroke();
+      ctx.fillText(v+'%', padL-8, y);
+    }
+
+    if(results.length === 0){
+      ctx.fillStyle = '#7a6b5e';
+      ctx.font = '15px Manrope, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Нет данных для построения графика', padL+plotW/2, padT+plotH/2);
+      return;
+    }
+
+    // Точки
+    const n = results.length;
+    const stepX = n>1 ? plotW/(n-1) : 0;
+    const points = results.map((r,i)=>({
+      x: padL + (n>1 ? i*stepX : plotW/2),
+      y: padT + plotH - (r.percent/100)*plotH,
+      val: r.percent
+    }));
+
+    // Линия
+    if(n>1){
+      const grad = ctx.createLinearGradient(0,padT,0,padT+plotH);
+      grad.addColorStop(0,'rgba(107,31,42,0.22)');
+      grad.addColorStop(1,'rgba(107,31,42,0.02)');
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, padT+plotH);
+      points.forEach(p=>ctx.lineTo(p.x,p.y));
+      ctx.lineTo(points[n-1].x, padT+plotH);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.beginPath();
+      points.forEach((p,i)=> i? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
+      ctx.strokeStyle = '#6b1f2a';
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+
+    // Точки и подписи
+    points.forEach((p,i)=>{
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,5,0,Math.PI*2);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+      ctx.strokeStyle = '#6b1f2a';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#6b1f2a';
+      ctx.font = '700 11px Manrope, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(p.val+'%', p.x, p.y-10);
+
+      // Номер теста по оси X
+      ctx.fillStyle = '#7a6b5e';
+      ctx.font = '11px Manrope, sans-serif';
+      ctx.textBaseline = 'top';
+      ctx.fillText('#'+(i+1), p.x, padT+plotH+8);
+    });
+  }
+
+  drawChart();
+  window.addEventListener('resize', drawChart);
+</script>
+</body>
+</html>

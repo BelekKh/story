@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход и регистрация — История</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --burgundy:#6b1f2a;--burgundy-dark:#4a1420;--burgundy-light:#8b2a38;
+      --beige:#f5efe6;--beige-dark:#e8ddd0;--beige-light:#faf7f2;
+      --text-dark:#2a1f1a;--text-muted:#7a6b5e;--white:#fff;
+      --radius-sm:16px;--radius-md:24px;--radius-lg:32px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{font-size:17px;scroll-behavior:smooth}
+    body{font-family:'Manrope',system-ui,sans-serif;font-weight:500;line-height:1.5;color:var(--text-dark);background:var(--beige-light);overflow-x:hidden}
+    h1,h2,h3{font-family:'Unbounded','Manrope',sans-serif;font-weight:800;line-height:1.1}
+    a{color:var(--burgundy);text-decoration:none}
+    header{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;background:rgba(245,239,230,.95);backdrop-filter:blur(12px)}
+    .logo{font-family:'Unbounded',sans-serif;font-weight:900;font-size:1.6rem;letter-spacing:.05em;color:var(--burgundy);text-transform:uppercase}
+    .nav-links{display:flex;gap:1.2rem;align-items:center}
+    .nav-links a{font-weight:700;font-size:.9rem;color:var(--text-muted)}
+    .nav-links a:hover{color:var(--burgundy)}
+    .nav-border{position:fixed;top:80px;left:0;right:0;height:2px;background:rgba(107,31,42,.15);z-index:999}
+    main{max-width:1100px;margin:0 auto;padding:8rem 2rem 4rem}
+    .auth-wrap{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+    .panel{background:var(--white);border:2px solid var(--beige-dark);border-radius:var(--radius-lg);padding:2rem;transition:border-color .3s,box-shadow .3s}
+    .panel.active{border-color:var(--burgundy);box-shadow:0 16px 40px rgba(107,31,42,.12)}
+    .panel h2{font-size:1.4rem;margin-bottom:.5rem}
+    .panel > p{font-size:.9rem;color:var(--text-muted);margin-bottom:1.5rem}
+    .tabs{display:flex;gap:.5rem;margin-bottom:1.5rem}
+    .tab{flex:1;padding:.7rem 1rem;border-radius:999px;border:2px solid var(--beige-dark);background:transparent;font-family:'Unbounded',sans-serif;font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;color:var(--text-muted);transition:all .3s}
+    .tab.active{background:var(--burgundy);border-color:var(--burgundy);color:var(--beige)}
+    form{display:flex;flex-direction:column;gap:.8rem}
+    label{font-size:.8rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em}
+    input,select{padding:.9rem 1.2rem;border-radius:var(--radius-sm);border:2px solid var(--beige-dark);background:var(--beige-light);font-family:'Manrope',sans-serif;font-size:.95rem;outline:none;transition:border-color .3s,background .3s}
+    input:focus,select:focus{border-color:var(--burgundy);background:var(--white)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+    button.submit{margin-top:.5rem;padding:1rem 2rem;border-radius:999px;background:var(--burgundy);color:var(--beige);font-family:'Unbounded',sans-serif;font-weight:800;font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;border:none;cursor:pointer;transition:all .3s}
+    button.submit:hover{background:var(--burgundy-dark);transform:translateY(-2px);box-shadow:0 10px 24px rgba(107,31,42,.3)}
+    .hint{font-size:.8rem;color:var(--text-muted);margin-top:.5rem}
+    .hint a{font-weight:700}
+    .msg{font-size:.85rem;padding:.7rem 1rem;border-radius:var(--radius-sm);display:none}
+    .msg.ok{display:block;background:#e6f4ea;color:#1e6b3a}
+    .msg.err{display:block;background:#fde8e8;color:#8b1f1f}
+    @media(max-width:800px){.auth-wrap{grid-template-columns:1fr}main{padding-top:7rem}}
+  </style>
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">История</a>
+  <nav class="nav-links">
+    <a href="index.html">Главная</a>
+    <a href="testing.html">Тестирование</a>
+    <a href="student.html">Кабинет</a>
+  </nav>
+</header>
+<div class="nav-border"></div>
+
+<main>
+  <div class="auth-wrap">
+    <!-- ВХОД -->
+    <div class="panel active" id="loginPanel">
+      <h2>Вход</h2>
+      <p>Войдите, чтобы продолжить обучение</p>
+      <div class="tabs">
+        <button class="tab active" data-role="student" data-mode="login">Ученик</button>
+        <button class="tab" data-role="teacher" data-mode="login">Учитель</button>
+      </div>
+      <form id="loginForm">
+        <label for="loginName">ФИО</label>
+        <input id="loginName" type="text" placeholder="Иванов Иван Иванович" required>
+        <label for="loginPass">Пароль</label>
+        <input id="loginPass" type="password" placeholder="••••••" required>
+        <div class="msg" id="loginMsg"></div>
+        <button class="submit" type="submit">Войти</button>
+        <p class="hint">Нет аккаунта? <a href="#" id="toRegister">Зарегистрироваться</a></p>
+      </form>
+    </div>
+
+    <!-- РЕГИСТРАЦИЯ -->
+    <div class="panel" id="registerPanel">
+      <h2>Регистрация</h2>
+      <p>Создайте аккаунт ученика или учителя</p>
+      <div class="tabs">
+        <button class="tab active" data-role="student" data-mode="register">Ученик</button>
+        <button class="tab" data-role="teacher" data-mode="register">Учитель</button>
+      </div>
+      <form id="registerForm">
+        <label for="regName">ФИО</label>
+        <input id="regName" type="text" placeholder="Иванов Иван Иванович" required>
+
+        <div id="studentFields">
+          <label for="regSchool">Школа</label>
+          <input id="regSchool" type="text" placeholder="МБОУ СОШ № 1">
+          <div class="row">
+            <div>
+              <label for="regClassNum">Класс (цифра)</label>
+              <input id="regClassNum" type="text" inputmode="numeric" maxlength="2" placeholder="9">
+            </div>
+            <div>
+              <label for="regClassLetter">Класс (буква)</label>
+              <input id="regClassLetter" type="text" maxlength="1" placeholder="А">
+            </div>
+          </div>
+        </div>
+
+        <div id="teacherFields" style="display:none">
+          <label for="regSchoolNum">Номер школы</label>
+          <input id="regSchoolNum" type="text" placeholder="1">
+        </div>
+
+        <label for="regPass">Пароль</label>
+        <input id="regPass" type="password" placeholder="Минимум 4 символа" required>
+        <label for="regPass2">Повторите пароль</label>
+        <input id="regPass2" type="password" placeholder="••••••" required>
+        <div class="msg" id="regMsg"></div>
+        <button class="submit" type="submit">Создать аккаунт</button>
+        <p class="hint">Уже есть аккаунт? <a href="#" id="toLogin">Войти</a></p>
+      </form>
+    </div>
+  </div>
+</main>
+
+<script>
+  const KEY = 'history_users';
+  let regRole = 'student';
+  let loginRole = 'student';
+
+  function getUsers(){ try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []} }
+  function saveUsers(u){ localStorage.setItem(KEY, JSON.stringify(u)); }
+  function showMsg(el, text, ok){ el.textContent = text; el.className = 'msg ' + (ok?'ok':'err'); }
+
+  // Переключение роли на вкладках регистрации
+  document.querySelectorAll('#registerPanel .tab').forEach(t=>{
+    t.addEventListener('click',()=>{
+      document.querySelectorAll('#registerPanel .tab').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      regRole = t.dataset.role;
+      document.getElementById('studentFields').style.display = regRole==='student'?'block':'none';
+      document.getElementById('teacherFields').style.display = regRole==='teacher'?'block':'none';
+    });
+  });
+  document.querySelectorAll('#loginPanel .tab').forEach(t=>{
+    t.addEventListener('click',()=>{
+      document.querySelectorAll('#loginPanel .tab').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      loginRole = t.dataset.role;
+    });
+  });
+
+  document.getElementById('toRegister').addEventListener('click',e=>{
+    e.preventDefault();
+    document.getElementById('loginPanel').classList.remove('active');
+    document.getElementById('registerPanel').classList.add('active');
+  });
+  document.getElementById('toLogin').addEventListener('click',e=>{
+    e.preventDefault();
+    document.getElementById('registerPanel').classList.remove('active');
+    document.getElementById('loginPanel').classList.add('active');
+  });
+
+  // РЕГИСТРАЦИЯ
+  document.getElementById('registerForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const msg = document.getElementById('regMsg');
+    const name = document.getElementById('regName').value.trim();
+    const pass = document.getElementById('regPass').value;
+    const pass2 = document.getElementById('regPass2').value;
+    if(pass.length < 4) return showMsg(msg,'Пароль должен быть не короче 4 символов', false);
+    if(pass !== pass2) return showMsg(msg,'Пароли не совпадают', false);
+
+    const user = { id: Date.now().toString(), role: regRole, name, pass, createdAt: new Date().toISOString() };
+
+    if(regRole === 'student'){
+      const school = document.getElementById('regSchool').value.trim();
+      const num = document.getElementById('regClassNum').value.trim();
+      const letter = document.getElementById('regClassLetter').value.trim().toUpperCase();
+      if(!/^\d{1,2}$/.test(num)) return showMsg(msg,'Класс должен быть цифрой (например, 9)', false);
+      if(!/^[А-ЯЁA-Z]$/.test(letter)) return showMsg(msg,'Класс должен содержать одну букву', false);
+      user.school = school; user.classNum = num; user.classLetter = letter;
+      user.classLabel = num + letter;
+      user.results = []; // история результатов тестов
+    } else {
+      const schoolNum = document.getElementById('regSchoolNum').value.trim();
+      if(!schoolNum) return showMsg(msg,'Введите номер школы', false);
+      user.schoolNum = schoolNum;
+    }
+
+    const users = getUsers();
+    if(users.some(u => u.name.toLowerCase() === name.toLowerCase() && u.role === regRole)){
+      return showMsg(msg,'Пользователь с таким ФИО уже зарегистрирован', false);
+    }
+    users.push(user);
+    saveUsers(users);
+    showMsg(msg,'Аккаунт создан! Теперь войдите.', true);
+    document.getElementById('registerForm').reset();
+  });
+
+  // ВХОД
+  document.getElementById('loginForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const msg = document.getElementById('loginMsg');
+    const name = document.getElementById('loginName').value.trim();
+    const pass = document.getElementById('loginPass').value;
+    const users = getUsers();
+    const user = users.find(u => u.role===loginRole && u.name.toLowerCase()===name.toLowerCase() && u.pass===pass);
+    if(!user) return showMsg(msg,'Неверное ФИО или пароль (проверьте выбранную роль)', false);
+    localStorage.setItem('history_current_user', JSON.stringify(user));
+    showMsg(msg,'Успешный вход! Перенаправляем...', true);
+    setTimeout(()=>{
+      window.location.href = user.role === 'student' ? 'student.html' : 'testing.html';
+    }, 700);
+  });
+</script>
+</body>
+</html>

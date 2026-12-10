@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тестирование — История</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --burgundy:#6b1f2a;--burgundy-dark:#4a1420;--burgundy-light:#8b2a38;
+      --beige:#f5efe6;--beige-dark:#e8ddd0;--beige-light:#faf7f2;
+      --text-dark:#2a1f1a;--text-muted:#7a6b5e;--white:#fff;
+      --radius-sm:16px;--radius-md:24px;--radius-lg:32px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{font-size:17px;scroll-behavior:smooth}
+    body{font-family:'Manrope',system-ui,sans-serif;font-weight:500;line-height:1.5;color:var(--text-dark);background:var(--beige-light);overflow-x:hidden}
+    h1,h2,h3{font-family:'Unbounded','Manrope',sans-serif;font-weight:800;line-height:1.1}
+    a{color:var(--burgundy);text-decoration:none}
+    header{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;background:rgba(245,239,230,.95);backdrop-filter:blur(12px)}
+    .logo{font-family:'Unbounded',sans-serif;font-weight:900;font-size:1.6rem;letter-spacing:.05em;color:var(--burgundy);text-transform:uppercase}
+    .nav-links{display:flex;gap:1.2rem;align-items:center}
+    .nav-links a{font-weight:700;font-size:.9rem;color:var(--text-muted)}
+    .nav-links a:hover{color:var(--burgundy)}
+    .nav-border{position:fixed;top:80px;left:0;right:0;height:2px;background:rgba(107,31,42,.15);z-index:999}
+    main{max-width:1100px;margin:0 auto;padding:8rem 2rem 4rem}
+    .intro{text-align:center;margin-bottom:2.5rem}
+    .intro h1{font-size:clamp(1.8rem,4vw,2.6rem);margin-bottom:.7rem}
+    .intro p{color:var(--text-muted);max-width:600px;margin:0 auto}
+    .mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-bottom:2.5rem}
+    .mode-card{position:relative;padding:2rem 1.5rem;border-radius:var(--radius-lg);background:var(--white);border:2px solid var(--beige-dark);cursor:pointer;text-align:center;transition:all .35s cubic-bezier(.34,1.56,.64,1)}
+    .mode-card:hover,.mode-card.active{border-color:var(--burgundy);transform:translateY(-5px);box-shadow:0 18px 40px rgba(107,31,42,.18);background:var(--burgundy);color:var(--beige)}
+    .mode-icon{font-size:2.5rem;display:block;margin-bottom:1rem;transition:transform .35s}
+    .mode-card:hover .mode-icon,.mode-card.active .mode-icon{transform:scale(1.15) rotate(-5deg)}
+    .mode-card h3{font-size:1.1rem;margin-bottom:.4rem;transition:color .3s}
+    .mode-card p{font-size:.85rem;transition:color .3s}
+    .mode-card:hover p,.mode-card.active p{color:var(--beige-dark)}
+    .panel{background:var(--white);border:2px solid var(--beige-dark);border-radius:var(--radius-lg);padding:2rem}
+    .panel h2{font-size:1.4rem;margin-bottom:1rem}
+    .file-row{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin-bottom:1.2rem;padding:1rem;border:2px dashed var(--beige-dark);border-radius:var(--radius-sm);background:var(--beige-light)}
+    .file-row span{font-size:.85rem;color:var(--text-muted);flex:1 1 220px}
+    input[type=file]{font-size:.85rem}
+    .btn{padding:.8rem 1.6rem;border-radius:999px;background:var(--burgundy);color:var(--beige);font-family:'Unbounded',sans-serif;font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;border:none;cursor:pointer;transition:all .3s}
+    .btn:hover{background:var(--burgundy-dark);transform:translateY(-2px)}
+    .btn.ghost{background:transparent;color:var(--burgundy);border:2px solid var(--burgundy)}
+    .btn.ghost:hover{background:var(--burgundy);color:var(--beige)}
+    .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+    .question{margin-bottom:1.2rem}
+    .question .q-text{font-weight:700;margin-bottom:.5rem}
+    .question .q-sub{font-size:.8rem;color:var(--text-muted);margin-bottom:.5rem}
+    textarea,input.answer{width:100%;padding:.9rem 1.2rem;border-radius:var(--radius-sm);border:2px solid var(--beige-dark);background:var(--beige-light);font-family:'Manrope',sans-serif;font-size:.95rem;outline:none;transition:border-color .3s,background .3s}
+    textarea:focus,input.answer:focus{border-color:var(--burgundy);background:var(--white)}
+    textarea{min-height:80px;resize:vertical}
+    .result{margin-top:1.2rem;padding:1rem 1.2rem;border-radius:var(--radius-sm);font-weight:700}
+    .result.ok{background:#e6f4ea;color:#1e6b3a}
+    .result.bad{background:#fde8e8;color:#8b1f1f}
+    .material-item{padding:1rem 1.2rem;border-radius:var(--radius-sm);background:var(--beige-light);border:1px solid var(--beige-dark);margin-bottom:.8rem}
+    .material-item h3{font-size:1rem;margin-bottom:.3rem}
+    .material-item p{font-size:.9rem}
+    .muted{color:var(--text-muted);font-size:.9rem}
+    .hidden{display:none}
+    @media(max-width:800px){.mode-grid{grid-template-columns:1fr}main{padding-top:7rem}}
+  </style>
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">История</a>
+  <nav class="nav-links">
+    <a href="index.html">Главная</a>
+    <a href="auth.html">Вход</a>
+    <a href="student.html">Кабинет</a>
+  </nav>
+</header>
+<div class="nav-border"></div>
+
+<main>
+  <div class="intro">
+    <h1>Тестирование</h1>
+    <p>Выберите формат: письменный тест, устный опрос или материал для изучения</p>
+  </div>
+
+  <div class="mode-grid">
+    <div class="mode-card active" data-mode="written">
+      <span class="mode-icon">✍️</span>
+      <h3>Письменно</h3>
+      <p>Ответьте на вопросы и получите оценку</p>
+    </div>
+    <div class="mode-card" data-mode="oral">
+      <span class="mode-icon">🗣️</span>
+      <h3>Устно</h3>
+      <p>Вопрос — эталонный ответ для самопроверки</p>
+    </div>
+    <div class="mode-card" data-mode="material">
+      <span class="mode-icon">📖</span>
+      <h3>Материал для изучения</h3>
+      <p>Темы, подтемы и ключевые факты</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <!-- Загрузка базы -->
+    <div class="file-row">
+      <span id="fileHint">База не загружена. Выберите файл <b>db.txt</b> из папки проекта (формат: тема; подтема; вопрос; эталонный ответ).</span>
+      <input type="file" id="dbFile" accept=".txt">
+      <button class="btn ghost" id="loadExample">Загрузить пример</button>
+    </div>
+
+    <!-- ПИСЬМЕННО -->
+    <section id="mode-written">
+      <h2>Письменный тест</h2>
+      <p class="muted" style="margin-bottom:1rem">Ответы проверяются по ключевым словам эталонного ответа.</p>
+      <div id="writtenList"></div>
+      <button class="btn" id="checkWritten" disabled>Проверить</button>
+      <div id="writtenResult"></div>
+    </section>
+
+    <!-- УСТНО -->
+    <section id="mode-oral" class="hidden">
+      <h2>Устный опрос</h2>
+      <p class="muted" style="margin-bottom:1rem">Прочитайте вопрос, сформулируйте ответ, затем откройте эталон.</p>
+      <div id="oralList"></div>
+    </section>
+
+    <!-- МАТЕРИАЛ -->
+    <section id="mode-material" class="hidden">
+      <h2>Материал для изучения</h2>
+      <p class="muted" style="margin-bottom:1rem">Сгруппировано по темам и подтемам.</p>
+      <div id="materialList"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+  const DB_EXAMPLE = [
+    ['Древний мир','Египет','В каком году была построена пирамида Хеопса?','Около 2560 г. до н. э.'],
+    ['Древний мир','Египет','Кто был последним фараоном Египта?','Клеопатра VII'],
+    ['Древний мир','Греция','Как называется греческий город-государство?','Полис'],
+    ['Древний мир','Греция','Кто написал «Илиаду» и «Одиссею»?','Гомер'],
+    ['Древний мир','Рим','В каком году основан Рим?','753 г. до н. э.'],
+    ['Древний мир','Рим','Кто был первым императором Рима?','Октавиан Август'],
+    ['Средние века','Русь','В каком году произошло Крещение Руси?','988 г.'],
+    ['Средние века','Русь','Кто возглавил Куликовскую битву?','Дмитрий Донской'],
+    ['Средние века','Европа','В каком году пала Западная Римская империя?','476 г.'],
+    ['Средние века','Европа','Что такое феодализм?','Система земельных отношений между сеньором и вассалом'],
+    ['Новое время','Великие географические открытия','Кто открыл Америку в 1492 году?','Христофор Колумб'],
+    ['Новое время','Великие географические открытия','Кто первым обогнул Землю?','Фернан Магеллан'],
+    ['Новое время','Россия','В каком году Пётр I основал Санкт-Петербург?','1703 г.'],
+    ['Новое время','Россия','В каком году отменили крепостное право?','1861 г.'],
+    ['Новое время','Революции','В каком году началась Великая французская революция?','1789 г.'],
+    ['Новейшее время','XX век','В каком году началась Первая мировая война?','1914 г.'],
+    ['Новейшее время','XX век','В каком году закончилась Вторая мировая война?','1945 г.'],
+    ['Новейшее время','XX век','В каком году человек впервые полетел в космос?','1961 г.'],
+    ['Новейшее время','XX век','Кто первым вышел в открытый космос?','Алексей Леонов'],
+    ['Новейшее время','XXI век','В каком году состоялось присоединение Крыма к РФ?','2014 г.']
+  ];
+
+  let DB = []; // массив {topic, sub, q, answer}
+  let mode = 'written';
+
+  function parseDB(text){
+    return text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(line=>{
+      const parts = line.split(';').map(s=>s.trim());
+      return { topic: parts[0]||'', sub: parts[1]||'', q: parts[2]||'', answer: parts[3]||'' };
+    }).filter(x=>x.q);
+  }
+
+  function setDB(rows, source){
+    DB = rows;
+    document.getElementById('fileHint').innerHTML = `Загружено вопросов: <b>${DB.length}</b> (${source})`;
+    render();
+  }
+
+  document.getElementById('dbFile').addEventListener('change', e=>{
+    const f = e.target.files[0];
+    if(!f) return;
+    const r = new FileReader();
+    r.onload = ev => setDB(parseDB(ev.target.result), 'файл ' + f.name);
+    r.readAsText(f, 'UTF-8');
+  });
+
+  document.getElementById('loadExample').addEventListener('click', ()=>{
+    setDB(DB_EXAMPLE.map(r=>({topic:r[0],sub:r[1],q:r[2],answer:r[3]})), 'встроенный пример');
+  });
+
+  // Переключение режимов
+  document.querySelectorAll('.mode-card').forEach(c=>{
+    c.addEventListener('click',()=>{
+      document.querySelectorAll('.mode-card').forEach(x=>x.classList.remove('active'));
+      c.classList.add('active');
+      mode = c.dataset.mode;
+      ['written','oral','material'].forEach(m=>{
+        document.getElementById('mode-'+m).classList.toggle('hidden', m!==mode);
+      });
+    });
+  });
+
+  // Нормализация для проверки
+  function norm(s){
+    return (s||'').toLowerCase().replace(/[«»"'.,;:!?()]/g,' ').replace(/\s+/g,' ').trim();
+  }
+  function keyWords(answer){
+    return norm(answer).split(' ').filter(w=>w.length>=3);
+  }
+  function isCorrect(userAns, refAns){
+    const u = norm(userAns);
+    if(!u) return false;
+    const kw = keyWords(refAns);
+    if(!kw.length) return u === norm(refAns);
+    const hits = kw.filter(k=>u.includes(k)).length;
+    return hits >= Math.ceil(kw.length * 0.6); // 60% ключевых слов
+  }
+
+  function render(){
+    // WRITTEN
+    const wl = document.getElementById('writtenList');
+    wl.innerHTML = '';
+    DB.forEach((r,i)=>{
+      const div = document.createElement('div');
+      div.className = 'question';
+      div.innerHTML = `<div class="q-text">${i+1}. ${r.q}</div>
+        <div class="q-sub">${r.topic} / ${r.sub}</div>
+        <textarea data-idx="${i}" placeholder="Ваш ответ..."></textarea>`;
+      wl.appendChild(div);
+    });
+    document.getElementById('checkWritten').disabled = DB.length === 0;
+    document.getElementById('writtenResult').innerHTML = '';
+
+    // ORAL
+    const ol = document.getElementById('oralList');
+    ol.innerHTML = '';
+    DB.forEach((r,i)=>{
+      const div = document.createElement('div');
+      div.className = 'question';
+      div.innerHTML = `<div class="q-text">${i+1}. ${r.q}</div>
+        <div class="q-sub">${r.topic} / ${r.sub}</div>
+        <button class="btn ghost" data-reveal="${i}" style="margin-top:.4rem">Показать эталон</button>
+        <div class="material-item hidden" id="ref-${i}" style="margin-top:.6rem"><b>Эталон:</b> ${r.answer}</div>`;
+      ol.appendChild(div);
+    });
+    ol.querySelectorAll('[data-reveal]').forEach(b=>{
+      b.addEventListener('click',()=>{
+        document.getElementById('ref-'+b.dataset.reveal).classList.toggle('hidden');
+      });
+    });
+
+    // MATERIAL
+    const ml = document.getElementById('materialList');
+    ml.innerHTML = '';
+    if(!DB.length){ ml.innerHTML = '<p class="muted">Загрузите базу вопросов.</p>'; return; }
+    const groups = {};
+    DB.forEach(r=>{ const k = r.topic+'||'+r.sub; (groups[k]=groups[k]||[]).push(r); });
+    Object.keys(groups).sort().forEach(k=>{
+      const [topic,sub] = k.split('||');
+      const wrap = document.createElement('div');
+      wrap.className = 'material-item';
+      wrap.innerHTML = `<h3>${topic} — ${sub}</h3>` + groups[k].map(r=>`<p>• <b>${r.q}</b> — ${r.answer}</p>`).join('');
+      ml.appendChild(wrap);
+    });
+  }
+
+  // Проверка письменного теста
+  document.getElementById('checkWritten').addEventListener('click', ()=>{
+    const areas = [...document.querySelectorAll('#writtenList textarea')];
+    let correct = 0;
+    areas.forEach((a,i)=>{
+      const ok = isCorrect(a.value, DB[i].answer);
+      if(ok) correct++;
+      a.style.borderColor = ok ? '#1e6b3a' : '#8b1f1f';
+    });
+    const pct = DB.length ? Math.round(correct/DB.length*100) : 0;
+    const res = document.getElementById('writtenResult');
+    res.className = 'result ' + (pct>=60?'ok':'bad');
+    res.innerHTML = `Правильно: <b>${correct}</b> из <b>${DB.length}</b> — <b>${pct}%</b>`;
+    saveResult(pct, correct, DB.length);
+  });
+
+  // Сохранение результата текущему ученику
+  function saveResult(percent, correct, total){
+    let user = null;
+    try{ user = JSON.parse(localStorage.getItem('history_current_user')); }catch(e){}
+    if(!user || user.role !== 'student') return; // сохраняем только ученику
+    const users = JSON.parse(localStorage.getItem('history_users')||'[]');
+    const idx = users.findIndex(u=>u.id===user.id);
+    if(idx<0) return;
+    users[idx].results = users[idx].results || [];
+    users[idx].results.push({ date: new Date().toISOString(), percent, correct, total });
+    localStorage.setItem('history_users', JSON.stringify(users));
+    localStorage.setItem('history_current_user', JSON.stringify(users[idx]));
+  }
+
+  // Автоподгрузка db.txt, если открыто через локальный сервер
+  // fetch('db.txt').then(r=>r.text()).then(t=>setDB(parseDB(t),'db.txt')).catch(()=>{});
+</script>
+</body>
+</html>
